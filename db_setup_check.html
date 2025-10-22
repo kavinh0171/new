@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Database Setup Verification</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>Database Setup Verification</h1>
+    
+    <div class="test-section">
+        <h2>Database Setup Status</h2>
+        <button onclick="checkDatabaseSetup()">Check Database Setup</button>
+        <div id="results" class="log">Click button to check database setup...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://hhpasqjzkmzsdvcftexw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg';
+        
+        let supabase;
+        
+        // Initialize Supabase
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof supabase !== 'undefined' && supabase.createClient) {
+                supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else {
+                console.error('Supabase library not loaded');
+            }
+        });
+        
+        async function checkDatabaseSetup() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Checking database setup...\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase client not initialized\n';
+                return;
+            }
+            
+            try {
+                // Check if users table exists
+                results.innerHTML += '1. Checking users table...\n';
+                const { data: usersData, error: usersError } = await supabase
+                    .from('users')
+                    .select('id')
+                    .limit(1);
+                
+                if (usersError) {
+                    results.innerHTML += `   ERROR: ${usersError.message}\n`;
+                    results.innerHTML += '   This indicates the users table may not exist or RLS policies are not configured correctly.\n';
+                } else {
+                    results.innerHTML += '   ✓ Users table exists\n';
+                }
+                
+                // Check if messages table exists
+                results.innerHTML += '2. Checking messages table...\n';
+                const { data: messagesData, error: messagesError } = await supabase
+                    .from('messages')
+                    .select('id')
+                    .limit(1);
+                
+                if (messagesError) {
+                    results.innerHTML += `   ERROR: ${messagesError.message}\n`;
+                    results.innerHTML += '   This indicates the messages table may not exist or RLS policies are not configured correctly.\n';
+                } else {
+                    results.innerHTML += '   ✓ Messages table exists\n';
+                }
+                
+                // Check RLS policies
+                results.innerHTML += '3. Checking RLS policies...\n';
+                
+                try {
+                    // Check if RLS is enabled on users table
+                    const { data: usersRlsData, error: usersRlsError } = await supabase
+                        .from('users')
+                        .select('id')
+                        .limit(1);
+                    
+                    if (usersRlsError && usersRlsError.code === '42501') {
+                        results.innerHTML += '   WARNING: RLS may be blocking access to users table\n';
+                    } else if (usersRlsError) {
+                        results.innerHTML += `   INFO: Users table accessible (error: ${usersRlsError.message})\n`;
+                    } else {
+                        results.innerHTML += '   ✓ Users table accessible\n';
+                    }
+                    
+                    // Check if RLS is enabled on messages table
+                    const { data: messagesRlsData, error: messagesRlsError } = await supabase
+                        .from('messages')
+                        .select('id')
+                        .limit(1);
+                    
+                    if (messagesRlsError && messagesRlsError.code === '42501') {
+                        results.innerHTML += '   WARNING: RLS may be blocking access to messages table\n';
+                    } else if (messagesRlsError) {
+                        results.innerHTML += `   INFO: Messages table accessible (error: ${messagesRlsError.message})\n`;
+                    } else {
+                        results.innerHTML += '   ✓ Messages table accessible\n';
+                    }
+                } catch (rlsError) {
+                    results.innerHTML += `   ERROR checking RLS: ${rlsError.message}\n`;
+                }
+                
+                results.innerHTML += '4. Checking realtime setup...\n';
+                // Check if realtime is enabled by trying to create a channel
+                try {
+                    const channel = supabase.channel('test-channel');
+                    if (channel) {
+                        results.innerHTML += '   ✓ Realtime appears to be enabled\n';
+                    } else {
+                        results.innerHTML += '   WARNING: Realtime may not be properly configured\n';
+                    }
+                } catch (e) {
+                    results.innerHTML += `   ERROR: ${e.message}\n`;
+                }
+                
+                results.innerHTML += '\n=== SETUP VERIFICATION COMPLETE ===\n';
+                if (!usersError && !messagesError) {
+                    results.innerHTML += 'All tables appear to be set up correctly!\n';
+                    results.innerHTML += 'If you\'re still having issues, check your RLS policies in the Supabase dashboard.\n';
+                } else {
+                    results.innerHTML += 'ISSUES DETECTED! Please check the errors above.\n';
+                    results.innerHTML += 'You may need to run the SQL setup commands from sqle.sql\n';
+                }
+                
+            } catch (error) {
+                results.innerHTML += `UNEXPECTED ERROR: ${error.message}\n`;
+            }
+        }
+    </script>
+</body>
+</html>

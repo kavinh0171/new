@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Weeb Messenger</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Weeb Messenger Debug Tool</h1>
+    
+    <div class="test-section">
+        <h2>1. Check DOM Elements</h2>
+        <button onclick="checkDOMElements()">Check DOM Elements</button>
+        <div id="dom-result" class="log"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Test Supabase Library</h2>
+        <button onclick="testSupabaseLibrary()">Test Supabase Library</button>
+        <div id="supabase-result" class="log"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Test Calculator</h2>
+        <button onclick="testCalculator()">Test Calculator</button>
+        <div id="calculator-result" class="log"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Test Event Listeners</h2>
+        <button onclick="testEventListeners()">Test Event Listeners</button>
+        <div id="event-result" class="log"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Test Supabase Client</h2>
+        <button onclick="testSupabaseClient()">Test Supabase Client</button>
+        <div id="client-result" class="log"></div>
+    </div>
+
+    <script>
+        function checkDOMElements() {
+            const result = document.getElementById('dom-result');
+            const elements = [
+                'calculator-screen', 'chat-screen', 'register-btn', 'login-btn',
+                'register-modal', 'login-modal', 'calc-display', 'equals-btn',
+                'clear-btn', 'calc-buttons'
+            ];
+            
+            let output = '';
+            let allFound = true;
+            
+            elements.forEach(id => {
+                const el = document.getElementById(id) || document.querySelectorAll(`.${id}`)[0];
+                if (el) {
+                    output += `<div class="success">✓ Found: ${id}</div>`;
+                } else {
+                    output += `<div class="error">✗ Missing: ${id}</div>`;
+                    allFound = false;
+                }
+            });
+            
+            result.innerHTML = output + (allFound ? 
+                '<div class="success"><strong>All DOM elements found!</strong></div>' : 
+                '<div class="error"><strong>Some DOM elements are missing!</strong></div>');
+        }
+        
+        function testSupabaseLibrary() {
+            const result = document.getElementById('supabase-result');
+            
+            if (typeof supabase !== 'undefined') {
+                result.innerHTML = '<div class="success">✓ Supabase library is loaded</div>';
+                if (supabase.createClient) {
+                    result.innerHTML += '<div class="success">✓ supabase.createClient is available</div>';
+                } else {
+                    result.innerHTML += '<div class="error">✗ supabase.createClient is not available</div>';
+                }
+            } else {
+                result.innerHTML = '<div class="error">✗ Supabase library is not loaded</div>';
+            }
+        }
+        
+        function testCalculator() {
+            const result = document.getElementById('calculator-result');
+            const calcDisplay = document.getElementById('calc-display');
+            
+            if (calcDisplay) {
+                calcDisplay.value = '123';
+                if (calcDisplay.value === '123') {
+                    result.innerHTML = '<div class="success">✓ Calculator display is working</div>';
+                } else {
+                    result.innerHTML = '<div class="error">✗ Calculator display is not working</div>';
+                }
+            } else {
+                result.innerHTML = '<div class="error">✗ Calculator display element not found</div>';
+            }
+        }
+        
+        function testEventListeners() {
+            const result = document.getElementById('event-result');
+            
+            // Test if we can add an event listener
+            const testButton = document.getElementById('register-btn');
+            if (testButton) {
+                try {
+                    const testHandler = () => console.log('Test event fired');
+                    testButton.addEventListener('click', testHandler);
+                    testButton.removeEventListener('click', testHandler);
+                    result.innerHTML = '<div class="success">✓ Event listeners are working</div>';
+                } catch (e) {
+                    result.innerHTML = '<div class="error">✗ Event listeners are not working: ' + e.message + '</div>';
+                }
+            } else {
+                result.innerHTML = '<div class="error">✗ Register button not found for event test</div>';
+            }
+        }
+        
+        function testSupabaseClient() {
+            const result = document.getElementById('client-result');
+            
+            // Test if Supabase is available
+            if (typeof supabase !== 'undefined') {
+                result.innerHTML = '<div class="success">✓ Supabase library is loaded in supabase namespace</div>';
+                if (typeof supabase.createClient === 'function') {
+                    result.innerHTML += '<div class="success">✓ createClient function is available</div>';
+                } else {
+                    result.innerHTML += '<div class="error">✗ createClient function is missing</div>';
+                }
+            } else if (typeof window.supabase !== 'undefined') {
+                result.innerHTML = '<div class="success">✓ Supabase library is loaded in window.supabase namespace</div>';
+                if (typeof window.supabase.createClient === 'function') {
+                    result.innerHTML += '<div class="success">✓ createClient function is available</div>';
+                } else {
+                    result.innerHTML += '<div class="error">✗ createClient function is missing</div>';
+                }
+            } else {
+                result.innerHTML = '<div class="error">✗ Supabase library is not loaded</div>';
+                result.innerHTML += '<div>Current window object keys: ' + Object.keys(window).filter(key => key.toLowerCase().includes('supabase')).join(', ') + '</div>';
+            }
+        }
+        
+        // Run all tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkDOMElements();
+                testSupabaseLibrary();
+                testCalculator();
+                testEventListeners();
+                testSupabaseClient();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

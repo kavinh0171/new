@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supabase Library Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Supabase Library Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results" class="log">Testing...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        function runTests() {
+            const results = document.getElementById('results');
+            let output = '';
+            
+            // Test 1: Check if supabase object exists
+            output += '<h3>Test 1: Supabase Library Loading</h3>';
+            if (typeof supabase !== 'undefined') {
+                output += '<div class="success">✓ supabase object exists</div>';
+            } else if (typeof window.supabase !== 'undefined') {
+                output += '<div class="success">✓ window.supabase object exists</div>';
+            } else {
+                output += '<div class="error">✗ supabase object not found</div>';
+            }
+            
+            // Test 2: Check if createClient function exists
+            output += '<h3>Test 2: createClient Function</h3>';
+            if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
+                output += '<div class="success">✓ supabase.createClient function exists</div>';
+            } else if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                output += '<div class="success">✓ window.supabase.createClient function exists</div>';
+            } else {
+                output += '<div class="error">✗ createClient function not found</div>';
+            }
+            
+            // Test 3: Try to initialize client
+            output += '<h3>Test 3: Client Initialization</h3>';
+            try {
+                let client;
+                if (typeof supabase !== 'undefined' && typeof supabase.createClient === 'function') {
+                    client = supabase.createClient(
+                        'https://hhpasqjzkmzsdvcftexw.supabase.co',
+                        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg'
+                    );
+                    output += '<div class="success">✓ Client initialized successfully</div>';
+                } else if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                    client = window.supabase.createClient(
+                        'https://hhpasqjzkmzsdvcftexw.supabase.co',
+                        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg'
+                    );
+                    output += '<div class="success">✓ Client initialized successfully</div>';
+                } else {
+                    output += '<div class="error">✗ Cannot initialize client - functions not available</div>';
+                }
+            } catch (error) {
+                output += `<div class="error">✗ Client initialization failed: ${error.message}</div>`;
+            }
+            
+            results.innerHTML = output;
+        }
+        
+        // Run tests when page loads
+        window.addEventListener('load', runTests);
+    </script>
+</body>
+</html>

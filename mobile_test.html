@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mobile View Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0;
+            padding: 20px; 
+            background: #1a1a1a; 
+            color: white; 
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .header {
+            background: #2a2a2a;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .toggle-btn {
+            background: #0084ff;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar {
+            width: 100%;
+            background: #2a2a2a;
+            height: 300px;
+            transition: transform 0.3s ease;
+            transform: translateX(0);
+        }
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+        .content {
+            height: 300px;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 1px solid #333;
+        }
+        .test-btn {
+            padding: 10px 15px;
+            background: #0084ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2a2a2a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Mobile View Test</h1>
+    
+    <div class="container">
+        <div class="header">
+            <button class="toggle-btn" id="toggle-btn">☰</button>
+            <div>Chat Header</div>
+            <div></div>
+        </div>
+        
+        <div class="sidebar" id="sidebar">
+            <div style="padding: 20px;">
+                <h3>User List</h3>
+                <div>User 1</div>
+                <div>User 2</div>
+                <div>User 3</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div>Chat Content Area</div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h3>Test Instructions:</h3>
+        <ol>
+            <li>Resize your browser to mobile width (&lt;768px) or use device simulator</li>
+            <li>Click the ☰ button to toggle the sidebar</li>
+            <li>Verify the sidebar slides in and out smoothly</li>
+            <li>Verify the content area is visible when sidebar is hidden</li>
+        </ol>
+        <button class="test-btn" onclick="testToggle()">Test Toggle</button>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('toggle-btn');
+        const sidebar = document.getElementById('sidebar');
+        
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+        });
+        
+        function testToggle() {
+            // Simulate toggling
+            sidebar.classList.toggle('hidden');
+            
+            setTimeout(() => {
+                sidebar.classList.toggle('hidden');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

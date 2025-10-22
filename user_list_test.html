@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User List Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: #1a1a1a; 
+            color: white; 
+        }
+        #user-list {
+            width: 100%;
+            background-color: #2a2a2a;
+            overflow-y: auto;
+            padding: 10px;
+            max-width: 300px;
+            border: 1px solid #3a3a3a;
+            min-height: 200px;
+        }
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            background-color: #3a3a3a;
+        }
+        .user-item:hover {
+            background-color: #4a4a4a;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .username {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .status {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background: #0084ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #005fff;
+        }
+    </style>
+</head>
+<body>
+    <h1>User List Test</h1>
+    
+    <button onclick="populateUserList()">Populate User List</button>
+    <button onclick="clearUserList()">Clear User List</button>
+    
+    <div id="user-list">
+        <!-- Users will be populated here -->
+    </div>
+
+    <script>
+        // Sample user data
+        const sampleUsers = [
+            { id: 1, username: 'Alice', status: 'online' },
+            { id: 2, username: 'Bob', status: 'offline' },
+            { id: 3, username: 'Charlie', status: 'online' },
+            { id: 4, username: 'Diana', status: 'away' }
+        ];
+        
+        function populateUserList() {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+            
+            sampleUsers.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'user-item';
+                userElement.innerHTML = `
+                    <div class="user-details">
+                        <div class="username">${user.username}</div>
+                        <div class="status">${user.status || 'offline'}</div>
+                    </div>
+                    <div class="user-status-indicator ${user.status === 'online' ? 'online' : ''}"></div>
+                `;
+                
+                userElement.addEventListener('click', () => {
+                    console.log('Selected user:', user);
+                    // Highlight selected user
+                    document.querySelectorAll('.user-item').forEach(item => {
+                        item.style.backgroundColor = '#3a3a3a';
+                    });
+                    userElement.style.backgroundColor = '#5a5a5a';
+                });
+                
+                userList.appendChild(userElement);
+            });
+        }
+        
+        function clearUserList() {
+            const userList = document.getElementById('user-list');
+            userList.innerHTML = '';
+        }
+        
+        // Populate the list when the page loads
+        document.addEventListener('DOMContentLoaded', populateUserList);
+    </script>
+</body>
+</html>

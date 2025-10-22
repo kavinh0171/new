@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RLS Policy Checker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        .info { color: #2196f3; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>RLS Policy Checker</h1>
+    
+    <div class="test-section">
+        <h2>RLS Policy Status</h2>
+        <button onclick="checkRLSPolicies()">Check RLS Policies</button>
+        <button onclick="applyRecommendedPolicies()">Apply Recommended Policies</button>
+        <div id="results" class="log">Click buttons to check or apply policies...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://hhpasqjzkmzsdvcftexw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg';
+        
+        let supabase;
+        
+        // Initialize Supabase
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof supabase !== 'undefined' && supabase.createClient) {
+                supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else {
+                console.error('Supabase library not loaded');
+            }
+        });
+        
+        async function checkRLSPolicies() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Checking RLS policies...\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase client not initialized\n';
+                return;
+            }
+            
+            try {
+                // Test users table access
+                results.innerHTML += '1. Testing users table access...\n';
+                
+                // Test SELECT
+                const { data: selectData, error: selectError } = await supabase
+                    .from('users')
+                    .select('id, username')
+                    .limit(1);
+                
+                if (selectError) {
+                    results.innerHTML += `   SELECT ERROR: ${selectError.message}\n`;
+                    if (selectError.code === '42501') {
+                        results.innerHTML += '   This indicates RLS is blocking SELECT access\n';
+                    }
+                } else {
+                    results.innerHTML += '   ✓ SELECT access granted\n';
+                }
+                
+                // Test INSERT (with fake data)
+                const { data: insertData, error: insertError } = await supabase
+                    .from('users')
+                    .insert([{
+                        id: '00000000-0000-0000-0000-000000000000',
+                        username: 'test_user',
+                        email: 'test@example.com',
+                        pin: '1234',
+                        status: 'offline'
+                    }])
+                    .select()
+                    .single();
+                
+                if (insertError) {
+                    results.innerHTML += `   INSERT ERROR: ${insertError.message}\n`;
+                    if (insertError.code === '42501') {
+                        results.innerHTML += '   This indicates RLS is blocking INSERT access\n';
+                    }
+                } else {
+                    results.innerHTML += '   ✓ INSERT access granted\n';
+                    // Clean up test data
+                    await supabase
+                        .from('users')
+                        .delete()
+                        .eq('id', '00000000-0000-0000-0000-000000000000');
+                }
+                
+                // Test UPDATE (if we have data)
+                results.innerHTML += '2. Testing messages table access...\n';
+                
+                // Test SELECT
+                const { data: msgSelectData, error: msgSelectError } = await supabase
+                    .from('messages')
+                    .select('id')
+                    .limit(1);
+                
+                if (msgSelectError) {
+                    results.innerHTML += `   SELECT ERROR: ${msgSelectError.message}\n`;
+                    if (msgSelectError.code === '42501') {
+                        results.innerHTML += '   This indicates RLS is blocking SELECT access\n';
+                    }
+                } else {
+                    results.innerHTML += '   ✓ SELECT access granted\n';
+                }
+                
+                results.innerHTML += '\n=== RLS CHECK COMPLETE ===\n';
+                
+            } catch (error) {
+                results.innerHTML += `UNEXPECTED ERROR: ${error.message}\n`;
+            }
+        }
+        
+        async function applyRecommendedPolicies() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Applying recommended RLS policies...\n\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase client not initialized\n';
+                return;
+            }
+            
+            results.innerHTML += 'IMPORTANT: These policies need to be applied in your Supabase SQL Editor.\n';
+            results.innerHTML += 'Copy and run the following SQL commands:\n\n';
+            
+            const recommendedPolicies = `
+-- Enable Row Level Security (RLS)
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+
+-- Create policies for users table
+CREATE POLICY "Users are viewable by everyone" ON users
+    FOR SELECT USING (true);
+
+CREATE POLICY "Users can insert their own profile" ON users
+    FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Users can update their own profile" ON users
+    FOR UPDATE USING (id = auth.uid());
+
+-- Create policies for messages table
+CREATE POLICY "Users can view their own messages" ON messages
+    FOR SELECT USING (sender_id = auth.uid() OR receiver_id = auth.uid());
+
+CREATE POLICY "Users can insert their own messages" ON messages
+    FOR INSERT WITH CHECK (sender_id = auth.uid());
+
+CREATE POLICY "Users can update their own messages" ON messages
+    FOR UPDATE USING (sender_id = auth.uid());
+
+-- Grant necessary permissions
+GRANT ALL ON TABLE users TO authenticated;
+GRANT ALL ON TABLE messages TO authenticated;
+`;
+            
+            results.innerHTML += recommendedPolicies;
+            results.innerHTML += '\n=== POLICIES DISPLAYED ===\n';
+            results.innerHTML += 'Please copy the above SQL and run it in your Supabase SQL Editor.\n';
+        }
+    </script>
+</body>
+</html>

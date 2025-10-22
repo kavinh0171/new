@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weeb Messenger</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Calculator Login Screen -->
+    <div id="calculator-screen" class="screen active">
+        <nav class="top-nav">
+            <div class="app-title">Weeb Messenger</div>
+            <div class="auth-buttons">
+                <button id="register-btn" class="nav-btn">Register</button>
+                <button id="login-btn" class="nav-btn">Login</button>
+            </div>
+        </nav>
+        
+        <div class="calculator-container">
+            <div class="calculator-display">
+                <input type="text" id="calc-display" readonly>
+            </div>
+            <div class="calculator-buttons">
+                <button class="calc-btn" data-value="7">7</button>
+                <button class="calc-btn" data-value="8">8</button>
+                <button class="calc-btn" data-value="9">9</button>
+                <button class="calc-btn operator" data-value="/">/</button>
+                
+                <button class="calc-btn" data-value="4">4</button>
+                <button class="calc-btn" data-value="5">5</button>
+                <button class="calc-btn" data-value="6">6</button>
+                <button class="calc-btn operator" data-value="*">*</button>
+                
+                <button class="calc-btn" data-value="1">1</button>
+                <button class="calc-btn" data-value="2">2</button>
+                <button class="calc-btn" data-value="3">3</button>
+                <button class="calc-btn operator" data-value="-">-</button>
+                
+                <button class="calc-btn" data-value="0">0</button>
+                <button class="calc-btn" id="clear-btn">C</button>
+                <button class="calc-btn operator" data-value="+">+</button>
+                <button class="calc-btn" id="equals-btn">=</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Register</h2>
+            <form id="register-form">
+                <input type="text" id="reg-username" placeholder="Username" required>
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="password" id="reg-password" placeholder="Password" required>
+                <input type="text" id="reg-pin" placeholder="4-6 digit PIN" required maxlength="6">
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Interface -->
+    <div id="chat-screen" class="screen">
+        <nav class="top-nav chat-nav">
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name=User&background=0084ff&color=fff" alt="Profile" class="profile-pic">
+                <span id="current-username">User</span>
+            </div>
+            <button id="logout-btn" class="nav-btn">Logout</button>
+        </nav>
+        
+        <div class="chat-container">
+            <button class="toggle-user-list" id="toggle-user-list">☰</button>
+            <div class="user-list" id="user-list">
+                <!-- Users will be populated here -->
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header">
+                    <img id="chat-user-pic" src="https://ui-avatars.com/api/?name=User&background=0084ff&color=fff" alt="Profile" class="profile-pic">
+                    <div class="chat-user-info">
+                        <span id="chat-username">Select a user</span>
+                        <span id="chat-user-status" class="status">offline</span>
+                    </div>
+                </div>
+                
+                <div class="messages-container" id="messages-container">
+                    <!-- Messages will be populated here -->
+                </div>
+                
+                <div class="message-input-container">
+                    <textarea id="message-input" placeholder="Type a message..."></textarea>
+                    <button id="send-message-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

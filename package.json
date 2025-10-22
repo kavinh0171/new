@@ -1,0 +1,22 @@
+{
+  "name": "weeb-messenger",
+  "version": "1.0.0",
+  "description": "A Messenger Chat App with Hidden Calculator Login",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve",
+    "build": "echo 'No build required'"
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  },
+  "keywords": [
+    "messenger",
+    "chat",
+    "calculator",
+    "supabase",
+    "realtime"
+  ],
+  "author": "Developer",
+  "license": "MIT"
+}

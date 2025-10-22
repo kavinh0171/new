@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Script Loading Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Script Loading Test</h1>
+    
+    <div class="test-section">
+        <h2>Script Load Status</h2>
+        <div id="results" class="log">Waiting for scripts to load...</div>
+    </div>
+
+    <script>
+        // Log when the page starts loading
+        console.log('Page loading started');
+        document.getElementById('results').innerHTML = 'Page loading started...';
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    
+    <script>
+        // Log when Supabase script is loaded
+        console.log('Supabase script loaded');
+        document.getElementById('results').innerHTML += '<br>Supabase script loaded';
+        
+        // Check what's available
+        console.log('Window object keys:', Object.keys(window));
+        console.log('Supabase available:', typeof supabase, typeof window.supabase);
+        
+        if (typeof supabase !== 'undefined') {
+            document.getElementById('results').innerHTML += '<br><div class="success">✓ Supabase loaded in supabase namespace</div>';
+        } else if (typeof window.supabase !== 'undefined') {
+            document.getElementById('results').innerHTML += '<br><div class="success">✓ Supabase loaded in window.supabase namespace</div>';
+        } else {
+            document.getElementById('results').innerHTML += '<br><div class="error">✗ Supabase not found in any namespace</div>';
+        }
+    </script>
+    
+    <script src="app.js"></script>
+    
+    <script>
+        // Log when app.js is loaded
+        console.log('App.js loaded');
+        document.getElementById('results').innerHTML += '<br>App.js loaded';
+    </script>
+</body>
+</html>

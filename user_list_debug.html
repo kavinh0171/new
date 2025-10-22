@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User List Debug Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>User List Debug Tool</h1>
+    
+    <div class="test-section">
+        <h2>User List Status</h2>
+        <button onclick="checkUserListElements()">Check DOM Elements</button>
+        <button onclick="checkCurrentUser()">Check Current User</button>
+        <button onclick="loadAndDisplayUsers()">Load & Display Users</button>
+        <div id="results" class="log">Click buttons to run tests...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://hhpasqjzkmzsdvcftexw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg';
+        
+        let supabase;
+        let currentUser = null;
+        
+        // Initialize Supabase
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof supabase !== 'undefined' && supabase.createClient) {
+                supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else {
+                console.error('Supabase library not loaded');
+            }
+        });
+        
+        function checkUserListElements() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Checking user list elements...\n';
+            
+            const elements = [
+                { id: 'user-list', name: 'User List Container' },
+                { id: 'current-username', name: 'Current Username Display' },
+                { id: 'chat-username', name: 'Chat Username Display' }
+            ];
+            
+            elements.forEach(element => {
+                const el = document.getElementById(element.id);
+                if (el) {
+                    results.innerHTML += `✓ ${element.name} found\n`;
+                } else {
+                    results.innerHTML += `✗ ${element.name} NOT found\n`;
+                }
+            });
+        }
+        
+        async function checkCurrentUser() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Checking current user...\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase not initialized\n';
+                return;
+            }
+            
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                if (error) throw error;
+                
+                if (user) {
+                    currentUser = user;
+                    results.innerHTML += `✓ User logged in:\n`;
+                    results.innerHTML += `  ID: ${user.id}\n`;
+                    results.innerHTML += `  Email: ${user.email}\n`;
+                } else {
+                    results.innerHTML += 'ℹ No user currently logged in\n';
+                    currentUser = null;
+                }
+            } catch (error) {
+                results.innerHTML += `ERROR: ${error.message}\n`;
+            }
+        }
+        
+        async function loadAndDisplayUsers() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Loading users...\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase not initialized\n';
+                return;
+            }
+            
+            if (!currentUser) {
+                results.innerHTML += 'ERROR: No current user. Please log in first.\n';
+                return;
+            }
+            
+            try {
+                results.innerHTML += `Querying users (excluding current user ID: ${currentUser.id})...\n`;
+                
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('id, username, status')
+                    .neq('id', currentUser.id);
+                
+                if (error) {
+                    results.innerHTML += `ERROR: ${error.message}\n`;
+                    results.innerHTML += `CODE: ${error.code}\n`;
+                    results.innerHTML += `HINT: ${error.hint || 'No hint available'}\n`;
+                    return;
+                }
+                
+                results.innerHTML += `SUCCESS: Found ${data.length} users\n`;
+                
+                if (data.length > 0) {
+                    data.forEach((user, index) => {
+                        results.innerHTML += `\nUser ${index + 1}:\n`;
+                        results.innerHTML += `  ID: ${user.id}\n`;
+                        results.innerHTML += `  Username: ${user.username}\n`;
+                        results.innerHTML += `  Status: ${user.status || 'offline'}\n`;
+                    });
+                }
+                
+                // Try to render in the actual user list if it exists
+                const userListElement = document.getElementById('user-list');
+                if (userListElement && data.length > 0) {
+                    userListElement.innerHTML = '';
+                    data.forEach(user => {
+                        const userElement = document.createElement('div');
+                        userElement.className = 'user-item';
+                        userElement.innerHTML = `
+                            <div class="user-details">
+                                <div class="username">${user.username}</div>
+                                <div class="status">${user.status || 'offline'}</div>
+                            </div>
+                        `;
+                        userListElement.appendChild(userElement);
+                    });
+                    results.innerHTML += '\n✓ Users also rendered in user list element\n';
+                }
+                
+            } catch (error) {
+                results.innerHTML += `UNEXPECTED ERROR: ${error.message}\n`;
+            }
+        }
+    </script>
+</body>
+</html>

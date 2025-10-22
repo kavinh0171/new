@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Database Schema Validator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #1a1a1a; color: white; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #333; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #0084ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #005fff; }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        .info { color: #2196f3; }
+        .log { background: #2a2a2a; padding: 10px; margin: 10px 0; border-radius: 5px; font-family: monospace; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>Database Schema Validator</h1>
+    
+    <div class="test-section">
+        <h2>Schema Validation</h2>
+        <button onclick="validateSchema()">Validate Database Schema</button>
+        <div id="results" class="log">Click button to validate schema...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://hhpasqjzkmzsdvcftexw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocGFzcWp6a216c2R2Y2Z0ZXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMzY0NTgsImV4cCI6MjA3NjcxMjQ1OH0.FrtDYE0CmZbDDH9MavO86DbiUU-W3hGnWnh6XBS4gwg';
+        
+        let supabase;
+        
+        // Initialize Supabase
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof supabase !== 'undefined' && supabase.createClient) {
+                supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase client initialized');
+            } else {
+                console.error('Supabase library not loaded');
+            }
+        });
+        
+        async function validateSchema() {
+            const results = document.getElementById('results');
+            results.innerHTML = 'Validating database schema...\n';
+            
+            if (!supabase) {
+                results.innerHTML += 'ERROR: Supabase client not initialized\n';
+                return;
+            }
+            
+            try {
+                // Check users table structure
+                results.innerHTML += '1. Checking users table structure...\n';
+                
+                // Try to get table info
+                const { data: usersData, error: usersError } = await supabase
+                    .from('users')
+                    .select('*')
+                    .limit(0);
+                
+                if (usersError) {
+                    results.innerHTML += `   ERROR: ${usersError.message}\n`;
+                } else {
+                    results.innerHTML += '   ✓ Users table exists\n';
+                }
+                
+                // Check messages table structure
+                results.innerHTML += '2. Checking messages table structure...\n';
+                
+                const { data: messagesData, error: messagesError } = await supabase
+                    .from('messages')
+                    .select('*')
+                    .limit(0);
+                
+                if (messagesError) {
+                    results.innerHTML += `   ERROR: ${messagesError.message}\n`;
+                } else {
+                    results.innerHTML += '   ✓ Messages table exists\n';
+                }
+                
+                // Test inserting a user without password
+                results.innerHTML += '3. Testing user insertion without password...\n';
+                
+                // Generate a unique test user ID
+                const testUserId = '00000000-0000-0000-0000-' + Math.random().toString().substr(2, 12);
+                const testUsername = 'test_user_' + Date.now();
+                const testEmail = `test_${Date.now()}@example.com`;
+                const testPin = '1234';
+                
+                const { data: insertData, error: insertError } = await supabase
+                    .from('users')
+                    .insert([{
+                        id: testUserId,
+                        username: testUsername,
+                        email: testEmail,
+                        pin: testPin,
+                        status: 'offline'
+                    }])
+                    .select()
+                    .single();
+                
+                if (insertError) {
+                    results.innerHTML += `   ERROR: ${insertError.message}\n`;
+                    results.innerHTML += '   This indicates the users table schema may require a password field.\n';
+                    results.innerHTML += '   SOLUTION: Run update_users_table.sql to make password optional.\n';
+                } else {
+                    results.innerHTML += '   ✓ User insertion without password successful\n';
+                    // Clean up test user
+                    await supabase
+                        .from('users')
+                        .delete()
+                        .eq('id', testUserId);
+                    results.innerHTML += '   ✓ Test user cleaned up\n';
+                }
+                
+                // Test inserting a user with password (null)
+                results.innerHTML += '4. Testing user insertion with null password...\n';
+                
+                const testUserId2 = '00000000-0000-0000-0000-' + Math.random().toString().substr(2, 12);
+                const testUsername2 = 'test_user2_' + Date.now();
+                const testEmail2 = `test2_${Date.now()}@example.com`;
+                const testPin2 = '5678';
+                
+                const { data: insertData2, error: insertError2 } = await supabase
+                    .from('users')
+                    .insert([{
+                        id: testUserId2,
+                        username: testUsername2,
+                        email: testEmail2,
+                        password: null,  // Explicitly set to null
+                        pin: testPin2,
+                        status: 'offline'
+                    }])
+                    .select()
+                    .single();
+                
+                if (insertError2) {
+                    results.innerHTML += `   ERROR: ${insertError2.message}\n`;
+                    results.innerHTML += '   This indicates the users table schema does not allow null passwords.\n';
+                    results.innerHTML += '   SOLUTION: Run update_users_table.sql to make password optional.\n';
+                } else {
+                    results.innerHTML += '   ✓ User insertion with null password successful\n';
+                    // Clean up test user
+                    await supabase
+                        .from('users')
+                        .delete()
+                        .eq('id', testUserId2);
+                    results.innerHTML += '   ✓ Test user cleaned up\n';
+                }
+                
+                results.innerHTML += '\n=== SCHEMA VALIDATION COMPLETE ===\n';
+                
+            } catch (error) {
+                results.innerHTML += `UNEXPECTED ERROR: ${error.message}\n`;
+            }
+        }
+    </script>
+</body>
+</html>
